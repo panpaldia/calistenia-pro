@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calistenia 12 Semanas PRO v3</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero card">
+      <div>
+        <p class="eyebrow">Plan interactivo</p>
+        <h1>Calistenia 12 Semanas PRO v3</h1>
+        <p class="hero-text">Plan por zonas musculares, selector de semana, tracker real, progreso corporal, panel analítico e importación/exportación para que tus datos sirvan de verdad.</p>
+        <div class="tags">
+          <span class="tag">Nivel intermedio</span>
+          <span class="tag">Hipertrofia + quema grasa</span>
+          <span class="tag">Creatina + proteína</span>
+          <span class="tag">HTML + JS puro</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="mini-stat">
+          <span>Fase</span>
+          <strong id="phaseLabel">Base</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Cumplimiento</span>
+          <strong id="complianceLabel">0%</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Semana actual</span>
+          <strong id="weekLabel">1</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="top-grid top-grid-v3">
+      <div class="card controls-card">
+        <h2>Control semanal</h2>
+        <label for="weekSelect">Semana</label>
+        <select id="weekSelect"></select>
+        <div class="phase-box">
+          <h3 id="phaseTitle">Base</h3>
+          <p id="phaseAlert"></p>
+          <ul id="phaseRules"></ul>
+        </div>
+      </div>
+
+      <div class="card progress-card">
+        <h2>Avance general</h2>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p id="progressText">0 / 0 items completados</p>
+        <div class="stack-actions">
+          <button id="resetWeekBtn" class="secondary-btn">Reset semana actual</button>
+          <button id="exportJsonBtn" class="secondary-btn">Exportar JSON</button>
+          <button id="exportCsvBtn" class="secondary-btn">Exportar CSV</button>
+          <label class="file-import-btn secondary-btn">
+            Importar JSON
+            <input id="importJsonInput" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="card tips-card">
+        <h2>Temporizador descanso</h2>
+        <div class="timer-wrap">
+          <div class="timer-readout" id="timerReadout">01:00</div>
+          <div class="timer-actions">
+            <button class="secondary-btn timer-preset" data-seconds="45">45s</button>
+            <button class="secondary-btn timer-preset" data-seconds="60">60s</button>
+            <button class="secondary-btn timer-preset" data-seconds="90">90s</button>
+          </div>
+          <div class="timer-actions">
+            <button id="startTimerBtn" class="secondary-btn">Iniciar</button>
+            <button id="pauseTimerBtn" class="secondary-btn">Pausar</button>
+            <button id="resetTimerBtn" class="secondary-btn">Reset</button>
+          </div>
+          <p class="timer-note">Úsalo entre series. Si no controlas descanso, no controlas progresión.</p>
+        </div>
+      </div>
+
+      <div class="card analytics-summary-card">
+        <h2>Resumen analítico</h2>
+        <div class="mini-metrics" id="summaryMetrics"></div>
+      </div>
+    </section>
+
+    <nav class="tabs card">
+      <button class="tab-btn active" data-tab="plan">Plan</button>
+      <button class="tab-btn" data-tab="tracker">Tracker</button>
+      <button class="tab-btn" data-tab="progreso">Progreso corporal</button>
+      <button class="tab-btn" data-tab="analitica">Analítica</button>
+      <button class="tab-btn" data-tab="guia">Guía rápida</button>
+    </nav>
+
+    <main>
+      <section class="tab-panel active" id="tab-plan">
+        <div id="planContainer" class="day-list"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-tracker">
+        <div class="card">
+          <h2>Tracker de reps y series</h2>
+          <p class="section-text">Registra lo que hiciste de verdad. Aquí no sirve el ego.</p>
+          <div id="trackerContainer" class="tracker-list"></div>
+        </div>
+        <div class="card alerts-card">
+          <h2>Alertas semanales de progresión</h2>
+          <div id="alertsContainer" class="alerts-list"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-progreso">
+        <div class="body-grid">
+          <div class="card">
+            <h2>Calculadora de grasa corporal</h2>
+            <div class="form-grid">
+              <label>Peso (kg)<input id="weightInput" type="number" min="1" step="0.1" /></label>
+              <label>% grasa actual<input id="bfInput" type="number" min="1" step="0.1" /></label>
+              <label>% grasa objetivo<input id="targetBfInput" type="number" min="1" step="0.1" /></label>
+              <label>Altura (cm)<input id="heightInput" type="number" min="100" step="1" /></label>
+              <label>Edad<input id="ageInput" type="number" min="1" step="1" /></label>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><span>Masa magra</span><strong id="leanMassOut">0 kg</strong></div>
+              <div class="metric"><span>Peso objetivo</span><strong id="targetWeightOut">0 kg</strong></div>
+              <div class="metric"><span>Semanas estimadas</span><strong id="weeksToGoalOut">0</strong></div>
+              <div class="metric"><span>Fecha estimada meta</span><strong id="goalDateOut">—</strong></div>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <h2>Proyección 12 semanas</h2>
+            <canvas id="progressChart" width="640" height="320"></canvas>
+            <p class="chart-note">Proyección simple: 0,5 kg/semana y reducción gradual del % graso. La realidad depende de adherencia, sueño y dieta.</p>
+          </div>
+        </div>
+
+        <div class="body-grid two-equal">
+          <div class="card">
+            <h2>Registro semanal real</h2>
+            <div class="form-grid compact-grid">
+              <label>Semana<input id="logWeekInput" type="number" min="1" max="12" step="1" /></label>
+              <label>Peso (kg)<input id="logWeightInput" type="number" min="1" step="0.1" /></label>
+              <label>% grasa<input id="logBfInput" type="number" min="1" step="0.1" /></label>
+            </div>
+            <div class="stack-actions">
+              <button id="saveLogBtn" class="secondary-btn">Guardar registro</button>
+              <button id="clearLogsBtn" class="secondary-btn">Borrar registros</button>
+            </div>
+            <div id="logsTableWrap"></div>
+          </div>
+          <div class="card chart-card">
+            <h2>Evolución real</h2>
+            <canvas id="actualChart" width="640" height="320"></canvas>
+            <p class="chart-note">Aquí se ve si estás avanzando de verdad o solo imaginándolo.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-analitica">
+        <div class="analytics-grid">
+          <div class="card">
+            <h2>KPIs</h2>
+            <div class="kpi-grid" id="kpiGrid"></div>
+          </div>
+          <div class="card chart-card">
+            <h2>Volumen semanal</h2>
+            <canvas id="volumeChart" width="640" height="320"></canvas>
+            <p class="chart-note">Volumen estimado desde el tracker: reps/segundos registrados. No perfecto, pero sí útil.</p>
+          </div>
+        </div>
+        <div class="analytics-grid two-equal">
+          <div class="card">
+            <h2>Top ejercicios por progreso</h2>
+            <div id="exerciseProgressTable"></div>
+          </div>
+          <div class="card">
+            <h2>Diagnóstico automático</h2>
+            <div id="diagnosticList" class="diagnostic-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-guia">
+        <div class="guide-grid">
+          <div class="card">
+            <h2>Nutrición básica</h2>
+            <ul id="nutritionList"></ul>
+          </div>
+          <div class="card">
+            <h2>Recuperación</h2>
+            <ul id="recoveryList"></ul>
+          </div>
+          <div class="card">
+            <h2>Uso recomendado</h2>
+            <ol>
+              <li>Selecciona la semana actual.</li>
+              <li>Revisa el plan del día y sus progresiones.</li>
+              <li>Registra reps reales y marca completado.</li>
+              <li>Usa el temporizador de descanso.</li>
+              <li>Actualiza peso y % grasa una vez por semana.</li>
+              <li>Exporta respaldo antes de cambiar de equipo o importar en v4.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
